@@ -63,7 +63,7 @@ flowchart TB
 | 应用 | 自己拥有的主要业务 | 当前执行方式 |
 | --- | --- | --- |
 | Anybox Harness，稳定 ID `agent` | Agent 配置、Projects、Session 对话树、Run、Prompt、模型执行协调、工具环境、Computer 附着与操作事实 | 进程内协议 Loop 与 Models execution 往返；Computer 工具可以交给独立 worker |
-| Claude Agent，稳定 ID `claude-agent` | 原生线程映射、Run、审批、追加输入、附件、原生会话与 MCP 等交互 | 本应用的 SDK 适配器驱动用户已安装并登录的 Claude 环境；每个 Run 有自己的 CLI 子进程 |
+| Claude Agent，稳定 ID `claude-agent` | 原生线程映射、Run、审批、追加输入、附件、原生会话与 [MCP](../Agent/MCP%20协议.md) 等交互 | 本应用的 SDK 适配器驱动用户已安装并登录的 Claude 环境；每个 Run 有自己的 CLI 子进程 |
 | Personal Agent，稳定 ID `personal-agent` | Agent、Work、Run、Artifact，以及对话、任务和成果管理 | 在 client 角色中直接使用自己的 `models.generateText()`；当前每 Run 为一次完整文本生成 |
 
 Claude Agent 不复用 Harness 的 Session、RunRuntime、Models 或 Computer 工具系统。Personal Agent 虽然也使用 Run 这个业务名词，但拥有自己的实现与持久记录；其委派当前创建关联 Work，不会自动启动一个下游执行系统，也没有因此获得工具循环、终端或跨设备执行。

@@ -132,7 +132,7 @@ flowchart TB
 
 Computer 是内置环境适配器，继续使用 Computer Operations、固定工作区、owner epoch 和 worker 耐久账本。模型调用不会因为启用了 Computer 描述就启动实际计算资源，执行按需准备。
 
-当前环境通过程序化受信装配插入，不使用 MCP，不自动加载远端 schema 或代码。Browser、Database 等环境没有因通用接口存在而自动获得生产实现。
+当前环境通过程序化受信装配插入，不使用 [MCP](../Agent/MCP%20协议.md)，不自动加载远端 schema 或代码。Browser、Database 等环境没有因通用接口存在而自动获得生产实现。
 
 ## 状态与资源归属
 
