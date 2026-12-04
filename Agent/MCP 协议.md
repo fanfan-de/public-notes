@@ -19,6 +19,16 @@ MCP 要解决什么问题，为什么不只在每个应用里自定义一套工�
 
 ## 核心解释
 
+### 用白话理解协议约定
+
+MCP 是 Client 和 Server 共同遵守的通信约定。规范用自然语言规定双方什么时候发消息、收到后要做什么，并用类型定义描述消息字段。读规范时，`MUST` 表示必须遵守，`SHOULD` 表示通常应遵守，有充分理由时可以偏离，`MAY` 表示可以自行选择。[基础协议](https://modelcontextprotocol.io/specification/2026-07-28/basic) · [消息类型参考](https://modelcontextprotocol.io/specification/2026-07-28/schema)
+
+1. **双方使用兼容的传输方式和统一的消息格式。** Client 用 JSON-RPC 2.0 发送带请求编号、方法名和必要参数的请求。Server 用对应的编号返回结果或协议错误。标准传输包括本地进程的 `stdio` 和远程服务常用的 Streamable HTTP。[基础协议](https://modelcontextprotocol.io/specification/2026-07-28/basic) · [传输规范](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports)
+2. **Server 必须能回答「你支持什么」，Client 可以决定是否先问。** 在 `2026-07-28` 版中，Client 在每次请求中声明协议版本和该请求可用的 Client 能力。Server 必须实现 `server/discover`，用它报告支持的版本和能力。Client 可以先发现，也可以直接发已知的业务请求。`2025-11-25` 及更早版本通过 `initialize` 握手交换版本与能力。[新版版本约定](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning) · [旧版握手](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle)
+3. **功能可选，选了就要兑现对应的协议。** Server 可以按需提供工具、资源或提示模板。选择提供工具时，就必须声明 `tools` 能力，响应 `tools/list` 并按 `tools/call` 的约定处理调用。Client 也可以声明可选能力，比如支持在调用过程中向用户收集补充信息。[工具规范](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) · [补充输入规范](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation)
+
+以天气工具为例。Client 用 `tools/list` 问「有哪些工具？」，Server 回答「有 `get_weather`，它需要一个字符串参数 `city`」，并在 `inputSchema` 中给出这项参数约定。Client 随后用 `tools/call` 请求「调用 `get_weather`，`city` 填杭州」，Server 查询天气后按规定的格式返回结果。**MCP 规定如何列出和调用工具，Server 定义具体工具的名称、参数和业务行为。** Client 因此可以在运行时才认识这个工具，再按它给出的参数规则调用。[工具发现与调用](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)
+
 ### 它要解决的问题
 
 官方把 MCP 的范围限定为**上下文交换协议**。它标准化三件事：如何向模型提供上下文，如何向 AI 系统暴露工具与能力，以及如何把这些集成组合成可组合的工作流。规范明确指出：MCP 不规定 AI 应用如何调用语言模型，也不规定主机如何管理拿到的上下文。[规范概述](https://modelcontextprotocol.io/specification/2026-07-28) · [架构说明](https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture)
@@ -176,7 +186,16 @@ sequenceDiagram
 2. **连接远程服务**：Host 用 Streamable HTTP 访问由服务方托管的 Server（官方示例之一是 Sentry）。若该 Server 保护用户数据，则按 OAuth 2.1 让用户授权后再调用。
 3. **在一次任务中组合多个 Server**：例如旅行规划里，日历 Server 提供空闲时间，旅行 Server 提供历史偏好和预订工具，天气 Server 提供预报；Host 把各 Server 的工具同时交给模型，必要时用提示词引导步骤，并在预订等写操作上做确认。Server 若还缺座位偏好或确认信息，可通过 elicitation 暂停并补问。
 
-开发与调试可以使用官方 SDK 和 MCP Inspector。扩展（Tasks、Skills、MCP Apps 等）只有在双方都声明支持时才应启用。[官方文档入口](https://modelcontextprotocol.io/)
+扩展（Tasks、Skills、MCP Apps 等）只有在双方都声明支持时才应启用。[规范概述](https://modelcontextprotocol.io/specification/2026-07-28)
+
+### 官方 Client 与 Server SDK
+
+官方 SDK 把协议约定实现成可复用的代码。Client SDK 负责发起发现、列表和调用请求，并解析响应。Server SDK 负责接收请求、按方法分发并封装响应。Host 决定如何把工具交给模型，Server 开发者实现工具的业务逻辑。官方 SDK 目录收录 TypeScript、Python、C#、Go、Rust、Java 等实现，各 SDK 有自己的协议版本支持进度。[官方 SDK 目录](https://modelcontextprotocol.io/docs/2026-07-28/sdk) · [架构规范](https://modelcontextprotocol.io/specification/2026-07-28/architecture)
+
+- **TypeScript v2** 的 Client 包是 `@modelcontextprotocol/client`，入口类是 `Client`。Server 包是 `@modelcontextprotocol/server`，入口类是 `McpServer`。v1 把两端放在同一个 `@modelcontextprotocol/sdk` 包中。[TypeScript SDK](https://ts.sdk.modelcontextprotocol.io/v2/) · [v1 服务端文档](https://ts.sdk.modelcontextprotocol.io/server)
+- **Python v2** 的 `mcp` 包含两端，入口分别是 `mcp.Client` 和 `mcp.server.MCPServer`。v1 示例中常见的服务端高层类名是 `FastMCP`。[Python SDK](https://py.sdk.modelcontextprotocol.io/v2/) · [Python SDK 迁移说明](https://py.sdk.modelcontextprotocol.io/v2/migration/)
+
+官方还维护可运行的参考 Server。Filesystem 把文件和目录操作注册为工具，Everything 同时演示工具、资源和提示模板。MCP Inspector 可以连接 Server，查看和调用其工具。[Filesystem 源码](https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem) · [Everything 源码](https://github.com/modelcontextprotocol/servers/tree/main/src/everything) · [MCP Inspector](https://github.com/modelcontextprotocol/inspector)
 
 ### 模型如何按需选用 MCP 服务
 

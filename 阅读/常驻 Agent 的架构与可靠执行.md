@@ -118,6 +118,8 @@ stateDiagram-v2
 
 ## 关联笔记
 
+[常驻 Agent 系统架构分析](常驻%20Agent%20系统架构分析.md)：对同一篇 Anthropic 原文的深度解读，补充了托管接缝、文档核对和选型取舍。
+
 [持久运行与个人 Agent 的设计实现](../Agent/持久运行与个人%20Agent%20的设计实现.md)：多产品对照与综合设计建议。
 
 [阅读索引](README.md) · [Agent 专题](../Agent/README.md)
