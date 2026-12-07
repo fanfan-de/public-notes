@@ -17,6 +17,7 @@ tags:
 | [AI](AI/README.md) | 模型、检索、推理、评估等主要专题 |
 | [Agent](Agent/README.md) | 工具、上下文、记忆、协议与工作流 |
 | [存储](存储/README.md) | 数据存储方式与应用场景 |
+| [网络](网络/README.md) | 网络协议、安全通信与远程访问 |
 | [密码学](密码学/README.md) | 加密、数字签名及其应用 |
 | [Anybox](Anybox/README.md) | Anybox 项目的产品、架构、设计决策、实现、部署与验证记录 |
 | [实践](实践/README.md) | 可以公开复现的实验、操作和结果 |
